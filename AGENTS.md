@@ -1,23 +1,26 @@
 # Repository instructions
 
-Scholē is an open-source, self-hosted personal workspace for intellectual formation. Preserve the project's privacy-first, personal-use context.
+Scholē is an open-source, self-hosted personal workspace for intellectual formation. Use this file as the entry point and consult the authoritative documents below as relevant.
 
-## Engineering principles
+## Governance and engineering context
 
-- Choose simplicity over unnecessary complexity.
-- Design for security and privacy from the start.
-- Make code maintainable and architectural decisions explicit.
-- Avoid premature abstractions and overengineering.
-- Prefer established technologies over experimental dependencies.
+- Read the [Product Constitution](docs/product/constitution.md) before proposing or implementing product or architectural changes. It is the highest-level product governance document. Requirements, implementation decisions, and engineering practices must comply with it. Report conflicts to the maintainer before proceeding; never modify it without explicit maintainer approval.
+- Read the [Product Boundaries](docs/product/boundaries.md) before proposing product changes. It defines approved product scope and remains subordinate to the constitution. Do not introduce features outside scope; report out-of-scope requests before implementation. Do not expand or modify boundaries without explicit maintainer approval.
+- Read the [Agent Harness](docs/engineering/harness.md) for agent authority, context, tooling, verification, and approval rules.
+- Follow [Engineering Workflows](docs/engineering/workflows.md) for task definition, implementation, bug fixes, reviews, failure recovery, completion, and reporting.
+- Consult the local [skill catalog](docs/engineering/skills.md) before applicable engineering tasks. Load only relevant skills progressively. Skills are subordinate to repository governance, grant no permissions, and conflicts must be reported. Activate technology-specific skills only when that technology is part of the approved stack. Agent support for automatic project-local skill discovery must be verified per tool.
+
+## Mandatory execution and verification lifecycle
+
+For every non-trivial task, discover relevant context, understand the outcome, identify constraints and acceptance criteria, define the approach, obtain required approval, execute within approved scope, verify changes, inspect the final diff, and report results and limitations. Trivial tasks may abbreviate this lifecycle without bypassing applicable rules. Never claim checks passed unless they were run and produced evidence; identify checks that failed, were skipped, or unavailable.
+
+## Engineering and security instructions
+
+- Choose simplicity over unnecessary complexity; avoid premature abstractions and overengineering.
+- Design for security and privacy; prefer established technologies over experimental dependencies.
+- Keep code maintainable and architectural decisions explicit. Do not introduce dependencies or architectural decisions without explicit approval.
 - Add automated tests for implemented behavior.
-- Never commit credentials, secrets, personal study records, or production data.
-- Never use real personal data in fixtures, examples, or tests.
-- Do not introduce dependencies or architectural decisions without explicit approval.
+- Never commit credentials, secrets, personal study records, or production data. Never use real personal data in fixtures, examples, or tests.
 - Keep documentation consistent with the actual implementation.
-
-## Scope and workflow
-
 - Do not assume an application framework, runtime, or architecture before it is approved.
-- Keep changes focused on the requested work.
-- Do not add generated files, dependencies, or application scaffolding without approval.
-- Explain relevant validation and any limitations with each change.
+- Keep changes focused. Do not add generated files, dependencies, or application scaffolding without approval.
