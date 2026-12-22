@@ -35,3 +35,7 @@ uploads/
 .DS_Store
 .idea/
 .vscode/
+
+# Test reports
+playwright-report/
+test-results/

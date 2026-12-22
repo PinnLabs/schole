@@ -24,3 +24,23 @@ For every non-trivial task, discover relevant context, understand the outcome, i
 - Keep documentation consistent with the actual implementation.
 - Do not assume an application framework, runtime, or architecture before it is approved.
 - Keep changes focused. Do not add generated files, dependencies, or application scaffolding without approval.
+
+## Technical foundation and local workflow
+
+- Approved stack: Next.js App Router with `src/`, React, strict TypeScript,
+  Tailwind CSS, shadcn/ui, and pnpm. See the
+  [technical ADR](docs/architecture/decisions/0001-technical-foundation.md).
+- Use pinned Node.js and pnpm versions. Install with `pnpm install --frozen-lockfile`;
+  start development with `pnpm dev`.
+- Use test-first development for testable behavior and consult available TDD
+  instructions; apply the installed verification-before-completion skill before
+  reporting success. The repository skill catalog remains authoritative for
+  vendored skills; globally available skills are not repository dependencies.
+- Before handoff run `pnpm check`, `pnpm test:e2e` (install Chromium first), and
+  `pnpm audit`; inspect the final diff and sensitive files. See
+  [guardrails](docs/engineering/guardrails.md).
+- Done means acceptance criteria met, required checks evidenced, documentation
+  current, diff reviewed, and limitations reported, as defined in Engineering Workflows.
+- Sprint 0 contains no domain behavior, API endpoints, authentication, database,
+  deployment infrastructure, or mandatory external services. Additional architecture
+  and dependencies require approval.
