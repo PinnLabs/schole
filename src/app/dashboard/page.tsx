@@ -1,6 +1,7 @@
 import { auth, isOwner } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 
 async function logout() {
   "use server";
@@ -15,6 +16,9 @@ export default async function Dashboard() {
     <main>
       <h1>Dashboard</h1>
       <p>Signed in as {session.user.name}</p>
+      <p>
+        <Link href="/library">Library</Link>
+      </p>
       <form action={logout}>
         <button type="submit">Sign out</button>
       </form>

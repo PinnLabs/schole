@@ -6,6 +6,7 @@ import {
   integer,
   uniqueIndex,
   check,
+  pgEnum,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -81,4 +82,84 @@ export const setupClaim = pgTable(
     googleId: text("google_id").notNull().unique(),
   },
   (table) => [check("setup_claim_single_slot", sql`${table.slot} = 1`)],
+);
+
+export const workType = pgEnum("work_type", [
+  "book",
+  "film",
+  "music",
+  "artwork",
+]);
+export const workCategory = pgEnum("work_category", [
+  "philosophy",
+  "theory_of_state",
+  "history",
+  "education",
+  "literature",
+  "music",
+  "cinema",
+  "art",
+]);
+export const workSource = pgEnum("work_source", [
+  "study_guide",
+  "complementary",
+]);
+export const workStatus = pgEnum("work_status", [
+  "not_started",
+  "studying",
+  "completed",
+  "paused",
+]);
+
+export const authors = pgTable(
+  "authors",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("authors_name_unique").on(sql`lower(${table.name})`),
+    check("authors_name_nonempty", sql`length(trim(${table.name})) > 0`),
+  ],
+);
+
+export const works = pgTable(
+  "works",
+  {
+    id: text("id").primaryKey(),
+    title: text("title").notNull(),
+    description: text("description"),
+    type: workType("type").notNull(),
+    category: workCategory("category").notNull(),
+    source: workSource("source").notNull(),
+    status: workStatus("status").notNull().default("not_started"),
+    owned: boolean("owned").notNull().default(false),
+    totalPages: integer("total_pages"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    check("works_title_nonempty", sql`length(trim(${table.title})) > 0`),
+    check(
+      "works_pages_valid",
+      sql`${table.totalPages} IS NULL OR (${table.type} = 'book' AND ${table.totalPages} > 0)`,
+    ),
+  ],
+);
+
+export const workAuthors = pgTable(
+  "work_authors",
+  {
+    workId: text("work_id")
+      .notNull()
+      .references(() => works.id, { onDelete: "cascade" }),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => authors.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    uniqueIndex("work_authors_pair").on(table.workId, table.authorId),
+  ],
 );
