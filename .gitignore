@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Build
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Secrets
+*.pem
+*.key
+secrets/
+
+# Personal data
+data/
+backups/
+uploads/
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+
+# Logs
+*.log
+
+# OS and IDE
+.DS_Store
+.idea/
+.vscode/
