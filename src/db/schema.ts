@@ -7,6 +7,7 @@ import {
   uniqueIndex,
   check,
   pgEnum,
+  date,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -161,5 +162,101 @@ export const workAuthors = pgTable(
   },
   (table) => [
     uniqueIndex("work_authors_pair").on(table.workId, table.authorId),
+  ],
+);
+
+export const studyPlanStatus = pgEnum("study_plan_status", [
+  "draft",
+  "active",
+  "completed",
+  "archived",
+]);
+
+export const studyPlans = pgTable(
+  "study_plans",
+  {
+    id: text("id").primaryKey(),
+    title: text("title").notNull(),
+    description: text("description"),
+    startDate: date("start_date").notNull(),
+    endDate: date("end_date").notNull(),
+    dailyMinutes: integer("daily_minutes").notNull().default(60),
+    status: studyPlanStatus("status").notNull().default("draft"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    check("study_plans_title_nonempty", sql`length(trim(${table.title})) > 0`),
+    check(
+      "study_plans_dates_ordered",
+      sql`${table.endDate} >= ${table.startDate}`,
+    ),
+    check(
+      "study_plans_daily_minutes_positive",
+      sql`${table.dailyMinutes} > 0 AND ${table.dailyMinutes} <= 1440`,
+    ),
+  ],
+);
+
+export const studyPlanItems = pgTable(
+  "study_plan_items",
+  {
+    id: text("id").primaryKey(),
+    planId: text("plan_id")
+      .notNull()
+      .references(() => studyPlans.id, { onDelete: "cascade" }),
+    workId: text("work_id")
+      .notNull()
+      .references(() => works.id, { onDelete: "cascade" }),
+    studyOrder: integer("study_order").notNull(),
+    plannedStartDate: date("planned_start_date"),
+    plannedEndDate: date("planned_end_date"),
+    notes: text("notes"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("study_plan_items_work_unique").on(table.planId, table.workId),
+    check("study_plan_items_order_positive", sql`${table.studyOrder} > 0`),
+    check(
+      "study_plan_items_dates_ordered",
+      sql`${table.plannedStartDate} IS NULL OR ${table.plannedEndDate} IS NULL OR ${table.plannedEndDate} >= ${table.plannedStartDate}`,
+    ),
+  ],
+);
+
+export const sessionState = pgEnum("study_session_state", [
+  "running",
+  "paused",
+  "finished",
+  "incomplete",
+]);
+export const studySessions = pgTable(
+  "study_sessions",
+  {
+    id: text("id").primaryKey(),
+    workId: text("work_id")
+      .notNull()
+      .references(() => works.id, { onDelete: "restrict" }),
+    planId: text("plan_id").references(() => studyPlans.id, {
+      onDelete: "set null",
+    }),
+    day: date("day").notNull().defaultNow(),
+    state: sessionState("state").notNull(),
+    seconds: integer("seconds").notNull().default(0),
+    runningSince: timestamp("running_since", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("one_active_study_session")
+      .on(sql`(1)`)
+      .where(sql`${t.state} in ('running','paused')`),
+    check("study_seconds_nonnegative", sql`${t.seconds} >= 0`),
+    check(
+      "study_clock_consistent",
+      sql`(${t.state} = 'running') = (${t.runningSince} is not null)`,
+    ),
   ],
 );

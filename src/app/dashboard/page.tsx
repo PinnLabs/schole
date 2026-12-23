@@ -19,6 +19,12 @@ export default async function Dashboard() {
       <p>
         <Link href="/library">Library</Link>
       </p>
+      <p>
+        <Link href="/plans">Study plans</Link>
+      </p>
+      <p>
+        <Link href="/study">Study</Link>
+      </p>
       <form action={logout}>
         <button type="submit">Sign out</button>
       </form>
