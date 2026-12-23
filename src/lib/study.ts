@@ -1,3 +1,4 @@
+import { recordProgress } from "./progress";
 import { and, eq, inArray, sql, desc } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
@@ -20,26 +21,32 @@ export async function startStudy(input: z.infer<typeof selection>) {
 export async function changeStudy(
   id: string,
   action: "pause" | "resume" | "finish",
+  progress?: FormData,
 ) {
   z.uuid().parse(id);
   const resume = action === "resume",
     finish = action === "finish";
-  return db
-    .update(s)
-    .set({
-      state: resume ? "running" : finish ? "finished" : "paused",
-      runningSince: resume ? sql`now()` : null,
-      seconds: sql`${s.seconds} + greatest(0,floor(extract(epoch from (now()-${s.runningSince}))))::integer`,
-    })
-    .where(
-      and(
-        eq(s.id, id),
-        inArray(
-          s.state,
-          finish ? ["running", "paused"] : resume ? ["paused"] : ["running"],
+  return db.transaction(async (tx) => {
+    const [changed] = await tx
+      .update(s)
+      .set({
+        state: resume ? "running" : finish ? "finished" : "paused",
+        runningSince: resume ? sql`now()` : null,
+        seconds: sql`${s.seconds} + greatest(0,floor(extract(epoch from (now()-${s.runningSince}))))::integer`,
+      })
+      .where(
+        and(
+          eq(s.id, id),
+          inArray(
+            s.state,
+            finish ? ["running", "paused"] : resume ? ["paused"] : ["running"],
+          ),
         ),
-      ),
-    );
+      )
+      .returning({ workId: s.workId });
+    if (changed && finish && progress)
+      await recordProgress(tx, changed.workId, progress, id);
+  });
 }
 export async function manualStudy(
   input: z.infer<typeof selection> & {

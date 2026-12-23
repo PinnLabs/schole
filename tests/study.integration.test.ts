@@ -33,7 +33,19 @@ test("one persistent timer accumulates only running time and records manual hist
     expect(paused.runningSince).toBeNull();
     expect(await study.startStudy(selection)).toBeUndefined();
     await study.changeStudy(active.id, "resume");
-    await study.changeStudy(active.id, "finish");
+    const progress = new FormData();
+    progress.set("percent", "120");
+    await expect(
+      study.changeStudy(active.id, "finish", progress),
+    ).rejects.toThrow();
+    expect(await study.activeStudy()).toHaveLength(1);
+    progress.set("percent", "64");
+    await study.changeStudy(active.id, "finish", progress);
+    const { progressHistory } = await import("@/lib/progress");
+    expect((await progressHistory(workId))[0]).toMatchObject({
+      percent: 64,
+      sessionId: active.id,
+    });
     expect(await study.activeStudy()).toHaveLength(0);
     await study.manualStudy({
       ...selection,

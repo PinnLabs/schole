@@ -4,6 +4,7 @@ import { db } from "@/db";
 import {
   authors,
   workAuthors,
+  workProgress,
   works,
   workType,
   workCategory,
@@ -227,7 +228,19 @@ export async function listWorks(filters: WorkFilters = {}) {
         found.map((work) => work.id),
       ),
     );
+  const latest = await db
+    .selectDistinctOn([workProgress.workId])
+    .from(workProgress)
+    .where(
+      inArray(
+        workProgress.workId,
+        found.map((w) => w.id),
+      ),
+    )
+    .orderBy(workProgress.workId, desc(workProgress.id));
+  const byWork = new Map(latest.map((p) => [p.workId, p]));
   return found.map((work) => ({
+    progress: byWork.get(work.id),
     ...work,
     authors: people
       .filter((person) => person.workId === work.id)

@@ -1,3 +1,5 @@
+import { ProgressFields } from "../library/progress-fields";
+import { progressHistory } from "@/lib/progress";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/require-owner";
@@ -23,10 +25,14 @@ async function register(manual: boolean, form: FormData) {
   else await startStudy(selection);
   redirect(manual ? "/study/history" : "/study");
 }
-async function change(id: string, action: "pause" | "resume" | "finish") {
+async function change(
+  id: string,
+  action: "pause" | "resume" | "finish",
+  form: FormData,
+) {
   "use server";
   await requireOwner();
-  await changeStudy(id, action);
+  await changeStudy(id, action, form.has("recordProgress") ? form : undefined);
   redirect("/study");
 }
 export default async function Study() {
@@ -34,7 +40,12 @@ export default async function Study() {
   const [[active], books, plans] = await Promise.all([
     activeStudy(),
     db
-      .select({ id: works.id, title: works.title })
+      .select({
+        id: works.id,
+        title: works.title,
+        type: works.type,
+        totalPages: works.totalPages,
+      })
       .from(works)
       .orderBy(works.title),
     db
@@ -42,6 +53,8 @@ export default async function Study() {
       .from(studyPlans)
       .orderBy(studyPlans.title),
   ]);
+  const activeWork = books.find((w) => w.id === active?.workId);
+  const latest = active ? (await progressHistory(active.workId))[0] : undefined;
   const fields = (
     <>
       <label>
@@ -84,6 +97,16 @@ export default async function Study() {
             [active.state === "running" ? "pause" : "resume", "finish"] as const
           ).map((a) => (
             <form key={a} action={change.bind(null, active.id, a)}>
+              {a === "finish" && activeWork && (
+                <fieldset>
+                  <legend>Optional work progress</legend>
+                  <label>
+                    <input type="checkbox" name="recordProgress" />
+                    Record progress on finish
+                  </label>
+                  <ProgressFields work={activeWork} entry={latest} />
+                </fieldset>
+              )}
               <button>{a}</button>
             </form>
           ))}

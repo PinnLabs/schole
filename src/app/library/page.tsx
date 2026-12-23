@@ -1,3 +1,4 @@
+import { summary } from "@/lib/progress";
 import Link from "next/link";
 import { requireOwner } from "@/lib/require-owner";
 import { listWorks } from "@/lib/library";
@@ -94,6 +95,7 @@ export default async function Library({
             <th scope="col">Authors</th>
             <th scope="col">Type</th>
             <th scope="col">Category</th>
+            <th scope="col">Progress</th>
             <th scope="col">Status</th>
           </tr>
         </thead>
@@ -106,6 +108,7 @@ export default async function Library({
               <td>{work.authors.join(", ")}</td>
               <td>{work.type}</td>
               <td>{work.category.replaceAll("_", " ")}</td>
+              <td>{summary(work, work.progress)}</td>
               <td>{work.status.replaceAll("_", " ")}</td>
             </tr>
           ))}

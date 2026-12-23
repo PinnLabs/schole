@@ -43,6 +43,13 @@
       "when": 1798064517191,
       "tag": "0005_simple_colossus",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798064662688,
+      "tag": "0006_brief_doctor_spectrum",
+      "breakpoints": true
     }
   ]
 }

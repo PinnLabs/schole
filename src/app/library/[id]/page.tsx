@@ -1,8 +1,17 @@
+import { db } from "@/db";
+import { ProgressFields } from "../progress-fields";
+import { summary, progressHistory, recordProgress } from "@/lib/progress";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireOwner } from "@/lib/require-owner";
 import { deleteWork, getWork } from "@/lib/library";
 
+async function save(id: string, form: FormData) {
+  "use server";
+  await requireOwner();
+  await db.transaction((tx) => recordProgress(tx, id, form));
+  redirect("/library/" + id);
+}
 async function remove(id: string) {
   "use server";
   await requireOwner();
@@ -19,6 +28,7 @@ export default async function WorkDetail({
   const { id } = await params;
   const work = await getWork(id);
   if (!work) notFound();
+  const entries = await progressHistory(id);
   return (
     <main>
       <nav>
@@ -48,6 +58,26 @@ export default async function WorkDetail({
           </>
         )}
       </dl>
+      <h2>Progress</h2>
+      <p>{summary(work, entries[0])}</p>
+      <form action={save.bind(null, id)}>
+        <ProgressFields work={work} entry={entries[0]} />
+        <button>Save progress</button>
+      </form>
+      <details>
+        <summary>Progress history</summary>
+        <ol>
+          {entries.map((e) => (
+            <li key={e.id}>
+              {e.recordedAt.toISOString()} ·{" "}
+              {e.percent === null
+                ? "Page " + e.page + ", chapters completed: " + e.chapters
+                : e.percent + "%"}
+              {e.sessionId ? " · Study session" : ""}
+            </li>
+          ))}
+        </ol>
+      </details>
       <p>
         <Link href={`/library/${id}/edit`}>Edit</Link>
       </p>

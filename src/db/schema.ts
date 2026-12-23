@@ -260,3 +260,28 @@ export const studySessions = pgTable(
     ),
   ],
 );
+
+export const workProgress = pgTable(
+  "work_progress",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    workId: text("work_id")
+      .notNull()
+      .references(() => works.id, { onDelete: "cascade" }),
+    sessionId: text("session_id").references(() => studySessions.id, {
+      onDelete: "set null",
+    }),
+    page: integer("page"),
+    chapters: integer("completed_chapters"),
+    percent: integer("percent"),
+    recordedAt: timestamp("recorded_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "valid_progress",
+      sql`(${t.page} is not null and ${t.page} >= 0 and ${t.chapters} is not null and ${t.chapters} >= 0 and ${t.percent} is null) or (${t.page} is null and ${t.chapters} is null and ${t.percent} is not null and ${t.percent} between 0 and 100)`,
+    ),
+  ],
+);
