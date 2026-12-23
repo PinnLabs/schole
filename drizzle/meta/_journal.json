@@ -50,6 +50,13 @@
       "when": 1798064662688,
       "tag": "0006_brief_doctor_spectrum",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798064848140,
+      "tag": "0007_flippant_warstar",
+      "breakpoints": true
     }
   ]
 }

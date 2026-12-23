@@ -1,3 +1,6 @@
+import { createSummary, parseSummary } from "@/lib/summaries";
+import { eq } from "drizzle-orm";
+import { studySessions } from "@/db/schema";
 import { ProgressFields } from "../library/progress-fields";
 import { progressHistory } from "@/lib/progress";
 import Link from "next/link";
@@ -33,6 +36,14 @@ async function change(
   "use server";
   await requireOwner();
   await changeStudy(id, action, form.has("recordProgress") ? form : undefined);
+  if (action === "finish" && form.has("createSummary")) {
+    const [session] = await db
+      .select()
+      .from(studySessions)
+      .where(eq(studySessions.id, id));
+    if (session?.state === "finished")
+      await createSummary(session.workId, parseSummary(form), id);
+  }
   redirect("/study");
 }
 export default async function Study() {
@@ -105,6 +116,32 @@ export default async function Study() {
                     Record progress on finish
                   </label>
                   <ProgressFields work={activeWork} entry={latest} />
+                </fieldset>
+              )}
+              {a === "finish" && (
+                <fieldset>
+                  <legend>Optional summary</legend>
+                  <label>
+                    <input type="checkbox" name="createSummary" />
+                    Create summary
+                  </label>
+                  <label>
+                    Level{" "}
+                    <select name="level">
+                      <option value="work">Whole work</option>
+                      <option value="chapter">Chapter</option>
+                      <option value="section">Section</option>
+                    </select>
+                  </label>
+                  <label>
+                    Title <input name="title" />
+                  </label>
+                  <label>
+                    Chapter or section identifier <input name="chapter" />
+                  </label>
+                  <label>
+                    Markdown content <textarea name="content" />
+                  </label>
                 </fieldset>
               )}
               <button>{a}</button>

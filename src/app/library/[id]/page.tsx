@@ -1,3 +1,4 @@
+import { summariesForWork } from "@/lib/summaries";
 import { db } from "@/db";
 import { ProgressFields } from "../progress-fields";
 import { summary, progressHistory, recordProgress } from "@/lib/progress";
@@ -29,6 +30,7 @@ export default async function WorkDetail({
   const work = await getWork(id);
   if (!work) notFound();
   const entries = await progressHistory(id);
+  const summaryRows = await summariesForWork(id);
   return (
     <main>
       <nav>
@@ -78,6 +80,17 @@ export default async function WorkDetail({
           ))}
         </ol>
       </details>
+      <h2>Summaries</h2>
+      <p>
+        <Link href={`/library/${id}/summaries/new`}>New summary</Link>
+      </p>
+      <ul>
+        {summaryRows.map((s) => (
+          <li key={s.id}>
+            <Link href={`/library/${id}/summaries/${s.id}`}>{s.title}</Link>
+          </li>
+        ))}
+      </ul>
       <p>
         <Link href={`/library/${id}/edit`}>Edit</Link>
       </p>

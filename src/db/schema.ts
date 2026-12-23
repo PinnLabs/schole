@@ -285,3 +285,41 @@ export const workProgress = pgTable(
     ),
   ],
 );
+
+export const summaryLevel = pgEnum("summary_level", [
+  "chapter",
+  "section",
+  "work",
+]);
+export const summaries = pgTable(
+  "summaries",
+  {
+    id: text("id").primaryKey(),
+    workId: text("work_id")
+      .notNull()
+      .references(() => works.id, { onDelete: "cascade" }),
+    sessionId: text("session_id").references(() => studySessions.id, {
+      onDelete: "set null",
+    }),
+    level: summaryLevel("level").notNull(),
+    title: text("title").notNull(),
+    chapter: text("chapter"),
+    content: text("content").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "summary_title_content",
+      sql`length(trim(${t.title}))>0 and length(trim(${t.content}))>0`,
+    ),
+    check(
+      "summary_chapter_scope",
+      sql`(${t.level}='work' and ${t.chapter} is null) or (${t.level}<>'work' and ${t.chapter} is not null and length(trim(${t.chapter}))>0)`,
+    ),
+  ],
+);
